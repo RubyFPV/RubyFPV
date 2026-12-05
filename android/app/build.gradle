@@ -1,0 +1,74 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Ruby's UI resources (fonts, icons, sounds) from the repository's res/ folder
+// are packaged as assets under ruby_res/ and copied to <filesDir>/ruby/res on
+// first start (see AssetInstaller).
+def rubyAssetsDir = layout.buildDirectory.dir("generated/ruby_assets")
+def copyRubyRes = tasks.register('copyRubyRes', Sync) {
+    from(rootProject.file('../res'))
+    into(rubyAssetsDir.map { it.dir('ruby_res') })
+}
+
+android {
+    namespace 'com.rubyfpv.android'
+    compileSdk 35
+    ndkVersion '28.0.13004108'
+
+    defaultConfig {
+        applicationId 'com.rubyfpv.android'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '11.0-android1'
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared'
+                // Only the app's libraries: devourer's demo executables are not packaged.
+                targets 'rubycompat', 'ruby_central', 'ruby_rt_station', 'ruby_rx_telemetry',
+                        'ruby_tx_rc', 'ruby_android_start', 'ruby_player_android'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Debug-signed so the release APK installs without extra setup;
+            // replace with a real signing config for distribution.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.31.0'
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(rubyAssetsDir)
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Component libraries are dlopen'ed by name at runtime.
+            useLegacyPackaging false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.named('preBuild') { dependsOn(copyRubyRes) }

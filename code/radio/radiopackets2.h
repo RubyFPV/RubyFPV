@@ -37,7 +37,7 @@
 #include "local_packets.h"
 #include "radiopackets_short.h"
 
-#if defined (HW_PLATFORM_RASPBERRY) || defined (HW_PLATFORM_RADXA)
+#if defined (HW_PLATFORM_RASPBERRY) || defined (HW_PLATFORM_RADXA) || defined(HW_PLATFORM_ANDROID)
 #define MAX_RXTX_BLOCKS_BUFFER 100
 #define MAX_TOTAL_PACKETS_IN_BLOCK 32
 #define MAX_DATA_PACKETS_IN_BLOCK 16

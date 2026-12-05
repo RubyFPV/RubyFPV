@@ -700,6 +700,40 @@ int hw_execute_process(const char *szCommand, int iTimeoutMs, char* szOutput, in
    else
       log_line("[HWP-%d] Executing process (max wait %d ms): [%s]...", s_iCountExecutions, iTimeoutMs, szCommand);
 
+   #if defined(HW_PLATFORM_ANDROID)
+   // No fork()/exec of Linux tools from an Android app: run the command through
+   // the compat command dispatcher (popen), which emulates iw/pidof/kill etc.
+   {
+      FILE* fpAndroid = popen(szCommand, "r");
+      if ( NULL == fpAndroid )
+      {
+         log_softerror_and_alarm("[HWP-%d] Failed to execute command: [%s]", s_iCountExecutions, szCommand);
+         return -1;
+      }
+      if ( iTimeoutMs >= 0 )
+      {
+         char szLine[1024];
+         int iPos = 0;
+         while ( NULL != fgets(szLine, sizeof(szLine), fpAndroid) )
+         {
+            if ( (NULL == szOutput) || (iMaxOutputLength <= 1) )
+               continue;
+            int iLen = (int)strlen(szLine);
+            if ( iPos + iLen >= iMaxOutputLength )
+               iLen = iMaxOutputLength - 1 - iPos;
+            if ( iLen > 0 )
+            {
+               memcpy(szOutput + iPos, szLine, iLen);
+               iPos += iLen;
+               szOutput[iPos] = 0;
+            }
+         }
+      }
+      pclose(fpAndroid);
+      return 0;
+   }
+   #endif
+
    pid_t pid = getpid();
    pid_t ppid = getppid();
    log_line("[HWP-%d] Current PID: %d, parent PID: %d", s_iCountExecutions, (int)pid, (int)ppid);
@@ -1342,6 +1376,17 @@ void hw_execute_ruby_process_wait(const char* szPrefixes, const char* szProcess,
 
    if ( NULL != szOutput )
       szOutput[0] = 0;
+
+   #if defined(HW_PLATFORM_ANDROID)
+   // On Android, Ruby components are threads of the app process, loaded from
+   // their own shared libraries by the component registry (compat layer).
+   // Prefixes (nice/ionice) do not apply.
+   if ( ruby_android_component_start(szProcess, szParams, iWait, szOutput, 128) <= 0 )
+      log_error_and_alarm("Failed to start Ruby component: [%s]", szProcess);
+   else
+      log_line("Launched Ruby component: [%s]", szProcess);
+   return;
+   #endif
    
    char szFullPath[MAX_FILE_PATH_SIZE];
    char szFullPathDebug[MAX_FILE_PATH_SIZE];
@@ -1350,9 +1395,9 @@ void hw_execute_ruby_process_wait(const char* szPrefixes, const char* szProcess,
    if ( access(szFullPath, R_OK) == -1 )
       sprintf(szFullPath, "%s%s", FOLDER_BINARIES, szProcess);
 
-   if ( access("/tmp/debug", R_OK) != -1 )
+   if ( access(RUBY_SYS_TMP "debug", R_OK) != -1 )
    {
-      sprintf(szFullPathDebug, "/tmp/%s", szProcess);
+      sprintf(szFullPathDebug, RUBY_SYS_TMP "%s", szProcess);
       if ( access(szFullPathDebug, R_OK) != -1 )
          strcpy(szFullPath, szFullPathDebug);
    }

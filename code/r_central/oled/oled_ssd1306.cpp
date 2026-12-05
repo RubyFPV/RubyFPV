@@ -20,7 +20,11 @@ static ssd1306_handle_t gs_handle;
 
 int ssd1306_iic_init()
 {
+#if defined (HW_PLATFORM_ANDROID)
+    i2c_fd = -1;   // no I2C bus available to an Android app
+#else
     i2c_fd = wiringPiI2CSetup(gs_handle.iic_addr);
+#endif
     return 0;
 }
 
@@ -55,6 +59,9 @@ int ssd1306_iic_write(uint8_t addr, uint8_t reg, uint8_t *buf, uint16_t len)
     {
        return wiringPiI2CWriteBlockData(i2c_fd, reg, len, buf);
     }
+#endif
+#if defined (HW_PLATFORM_ANDROID)
+    return -1;
 #endif
 }
 

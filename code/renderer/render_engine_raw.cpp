@@ -31,7 +31,11 @@
 */
 
 #include "render_engine_raw.h"
+#if defined (HW_PLATFORM_ANDROID)
+#include "fbg_android.h"
+#else
 #include "fbg_dispmanx.h"
+#endif
 #include "fbgraphics.h"
 #include <math.h>
 
@@ -40,7 +44,11 @@ RenderEngineRaw::RenderEngineRaw()
 {
    log_line("RendererRAW: Init started.");
 
+   #if defined (HW_PLATFORM_ANDROID)
+   m_pFBG = fbg_androidSetup();
+   #else
    m_pFBG = fbg_dispmanxSetup(0, VC_IMAGE_RGBA32);
+   #endif
 
    m_iRenderWidth = m_pFBG->width;
    m_iRenderHeight = m_pFBG->height;

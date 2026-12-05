@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RubyFPV</string>
+    <string name="notification_channel">RubyFPV link</string>
+    <string name="notification_text">Ground station running</string>
+    <string name="no_radio">Plug in an RTL8812AU (or other devourer supported) USB Wi-Fi adapter through USB OTG.</string>
+</resources>

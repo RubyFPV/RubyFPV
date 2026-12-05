@@ -34,7 +34,7 @@
 #include "../base/config_hw.h"
 #include <math.h>
 
-#if defined (HW_PLATFORM_RASPBERRY)
+#if defined (HW_PLATFORM_RASPBERRY) || defined (HW_PLATFORM_ANDROID)
 //#include "render_engine_ovg.h"
 #include "render_engine_raw.h"
 #endif
@@ -54,7 +54,7 @@ RenderEngine* render_init_engine()
    log_line("[RenderEngine] Renderer Engine Init...");
    if ( NULL == s_pRenderEngine )
    {
-      #if defined (HW_PLATFORM_RASPBERRY)
+      #if defined (HW_PLATFORM_RASPBERRY) || defined (HW_PLATFORM_ANDROID)
       s_bRenderEngineSupportsRawFonts = true;
       s_pRenderEngine = new RenderEngineRaw();
       #endif

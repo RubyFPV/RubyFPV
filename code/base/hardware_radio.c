@@ -807,8 +807,82 @@ int hardware_find_usb_radio_interfaces_info()
    return s_iFoundUSBKnownRadioInterfaces;
 }
 
+#if defined(HW_PLATFORM_ANDROID)
+// Android: there are no kernel wifi interfaces for the USB radio. The radios
+// are driven in userspace by devourer (compat/devourer_radio.cpp), which
+// exposes them to the rest of Ruby under a pseudo interface name.
+static int _hardware_enumerate_wifi_radios_android()
+{
+   log_line("[HW-R] Enumerating devourer USB radios for Android platform...");
+   ruby_android_radio_desc_t descs[MAX_RADIO_INTERFACES];
+   int iCount = ruby_android_radio_enumerate(descs, MAX_RADIO_INTERFACES);
+   s_iHwRadiosSupportedCount = 0;
+   for( int k=0; k<iCount; k++ )
+   {
+      if ( s_iHwRadiosCount >= MAX_RADIO_INTERFACES )
+         break;
+      radio_hw_info_t* pInfo = &sRadioInfo[s_iHwRadiosCount];
+      memset(pInfo, 0, sizeof(radio_hw_info_t));
+      strncpy(pInfo->szName, descs[k].szName, sizeof(pInfo->szName)-1);
+      strncpy(pInfo->szDriver, descs[k].szDriver, sizeof(pInfo->szDriver)-1);
+      strncpy(pInfo->szProductId, descs[k].szProductId, sizeof(pInfo->szProductId)-1);
+      strcpy(pInfo->szDescription, "Realtek");
+
+      // Ruby keeps MACs as upper case hex digits without separators.
+      int iPos = 0;
+      for( const char* p = descs[k].szMAC; (*p) && (iPos < MAX_MAC_LENGTH-1); p++ )
+      {
+         if ( *p == ':' )
+            continue;
+         pInfo->szMAC[iPos++] = toupper(*p);
+      }
+      pInfo->szMAC[iPos] = 0;
+
+      pInfo->isSupported = 1;
+      pInfo->isSerialRadio = 0;
+      pInfo->isConfigurable = 1;
+      pInfo->isEnabled = 1;
+      pInfo->isTxCapable = 1;
+      pInfo->isHighCapacityInterface = 1;
+      pInfo->phy_index = s_iHwRadiosCount;
+      pInfo->szUSBPort[0] = 'A' + s_iHwRadiosCount;
+      pInfo->szUSBPort[1] = 0;
+      pInfo->iRadioType = RADIO_TYPE_REALTEK;
+      switch ( descs[k].iChip )
+      {
+         case RUBY_ANDROID_CHIP_RTL8812EU: pInfo->iRadioDriver = RADIO_HW_DRIVER_REALTEK_8812EU; break;
+         case RUBY_ANDROID_CHIP_RTL8733BU: pInfo->iRadioDriver = RADIO_HW_DRIVER_REALTEK_8733BU; break;
+         default: pInfo->iRadioDriver = RADIO_HW_DRIVER_REALTEK_RTL88XXAU; break;
+      }
+      pInfo->supportedBands = 0;
+      if ( descs[k].iSupportsBand24 )
+         pInfo->supportedBands |= RADIO_HW_SUPPORTED_BAND_24;
+      if ( descs[k].iSupportsBand58 )
+         pInfo->supportedBands |= RADIO_HW_SUPPORTED_BAND_58;
+      if ( pInfo->iRadioDriver == RADIO_HW_DRIVER_REALTEK_8812EU )
+         pInfo->supportedBands &= ~RADIO_HW_SUPPORTED_BAND_24;
+
+      reset_runtime_radio_rx_info(&pInfo->runtimeInterfaceInfoRx.radioHwRxInfo);
+      reset_runtime_radio_rx_info(&pInfo->runtimeInterfaceInfoTx.radioHwRxInfo);
+      pInfo->runtimeInterfaceInfoRx.ppcap = NULL;
+      pInfo->runtimeInterfaceInfoRx.selectable_fd = -1;
+      pInfo->runtimeInterfaceInfoTx.ppcap = NULL;
+      pInfo->runtimeInterfaceInfoTx.selectable_fd = -1;
+
+      log_line("[HW-R] Found devourer radio %s: %s, MAC %s, USB id %s", pInfo->szName, descs[k].szDescription, pInfo->szMAC, pInfo->szProductId);
+      s_iHwRadiosCount++;
+      s_iHwRadiosSupportedCount++;
+   }
+   return 1;
+}
+#endif
+
 int _hardware_enumerate_wifi_radios()
 {
+   #if defined(HW_PLATFORM_ANDROID)
+   return _hardware_enumerate_wifi_radios_android();
+   #endif
+
    #ifdef HW_PLATFORM_OPENIPC_CAMERA
    log_line("[HW-R] Enumerating wifi radios for OpenIPC platform...");
    #elif defined (HW_PLATFORM_RASPBERRY )
@@ -1183,7 +1257,12 @@ int hardware_enumerate_radio_interfaces_step(int iStep)
       char szFile[MAX_FILE_PATH_SIZE];
       strcpy(szFile, FOLDER_CONFIG);
       strcat(szFile, FILE_CONFIG_CURRENT_RADIO_HW_CONFIG);
+      #if defined(HW_PLATFORM_ANDROID)
+      // USB radios come and go with the phone's OTG port: never reuse a cached list.
+      if ( 0 )
+      #else
       if ( access(szFile, R_OK) != -1 )
+      #endif
       {
          log_line("[HW-R] HW Enumerate: has radio HW info file. Using it.");
          if ( hardware_load_radio_info() )

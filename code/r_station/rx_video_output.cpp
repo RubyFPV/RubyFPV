@@ -204,7 +204,7 @@ void rx_video_output_start_video_streamer()
       strcat(szStreamerParams, szTmp);
    }
 
-   #if defined (HW_PLATFORM_RADXA)
+   #if defined (HW_PLATFORM_RADXA) || defined (HW_PLATFORM_ANDROID)
    char szCodec[32];
    szCodec[0] = 0;
    Model* pModel = NULL;
@@ -535,7 +535,7 @@ void _rx_video_output_open_pipe_to_streamer()
    {
       iRetries--;
       //s_fPipeVideoOutToStreamer = open(FIFO_RUBY_STATION_VIDEO_STREAM_DISPLAY, O_CREAT | O_WRONLY | O_NONBLOCK);
-      s_fPipeVideoOutToStreamer = open(FIFO_RUBY_STATION_VIDEO_STREAM_DISPLAY, O_CREAT | O_WRONLY);
+      s_fPipeVideoOutToStreamer = open(FIFO_RUBY_STATION_VIDEO_STREAM_DISPLAY, O_CREAT | O_WRONLY, 0666);
       if ( s_fPipeVideoOutToStreamer < 0 )
       {
          log_error_and_alarm("[VideoOutput] Failed to open video output pipe to streamer write endpoint: %s, error code (%d): [%s]",
@@ -565,7 +565,12 @@ void rx_video_output_init()
    log_line("[VideoOutput] Init start...");
    
    log_line("[VideoOutput] Controller streamer output mode: %d", g_pControllerSettings->iStreamerOutputMode);
+   #if defined(HW_PLATFORM_ANDROID)
+   // The Android player only reads the shared memory stream.
+   if ( 1 )
+   #else
    if ( g_pControllerSettings->iStreamerOutputMode == 0 )
+   #endif
    {
       s_bRxVideoOutputUseSM = true;
       s_bRxVideoOutputUsePipe = false;

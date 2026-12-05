@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- USB Wi-Fi adapters the devourer driver can run. Matching is by vendor;
+     the app checks the exact chip when it opens the adapter. -->
+<resources>
+    <!-- Realtek reference designs (RTL8812AU 0bda:8812, RTL8812EU, RTL8733BU, ...) -->
+    <usb-device vendor-id="3034" />
+    <!-- TP-Link (Archer T4U etc.) -->
+    <usb-device vendor-id="9047" />
+    <!-- Edimax -->
+    <usb-device vendor-id="29586" />
+    <!-- ASUS -->
+    <usb-device vendor-id="2821" />
+    <!-- Netgear -->
+    <usb-device vendor-id="2118" />
+    <!-- D-Link -->
+    <usb-device vendor-id="8193" />
+    <!-- Linksys -->
+    <usb-device vendor-id="5075" />
+</resources>

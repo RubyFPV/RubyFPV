@@ -45,14 +45,14 @@
 //#define RUBY_USE_FIFO_PIPES 1
 #define RUBY_USES_MSGQUEUES 1
 
-#define FIFO_RUBY_ROUTER_TO_CENTRAL "/tmp/ruby/fiforoutercentral"
-#define FIFO_RUBY_CENTRAL_TO_ROUTER "/tmp/ruby/fifocentralrouter"
-#define FIFO_RUBY_ROUTER_TO_COMMANDS "/tmp/ruby/fiforoutercommands"
-#define FIFO_RUBY_COMMANDS_TO_ROUTER "/tmp/ruby/fifocommandsrouter"
-#define FIFO_RUBY_ROUTER_TO_TELEMETRY "/tmp/ruby/fiforoutertelemetry"
-#define FIFO_RUBY_TELEMETRY_TO_ROUTER "/tmp/ruby/fifotelemetryrouter"
-#define FIFO_RUBY_ROUTER_TO_RC "/tmp/ruby/fiforouterrc"
-#define FIFO_RUBY_RC_TO_ROUTER "/tmp/ruby/fiforcrouter"
+#define FIFO_RUBY_ROUTER_TO_CENTRAL RUBY_SYS_TMP "ruby/fiforoutercentral"
+#define FIFO_RUBY_CENTRAL_TO_ROUTER RUBY_SYS_TMP "ruby/fifocentralrouter"
+#define FIFO_RUBY_ROUTER_TO_COMMANDS RUBY_SYS_TMP "ruby/fiforoutercommands"
+#define FIFO_RUBY_COMMANDS_TO_ROUTER RUBY_SYS_TMP "ruby/fifocommandsrouter"
+#define FIFO_RUBY_ROUTER_TO_TELEMETRY RUBY_SYS_TMP "ruby/fiforoutertelemetry"
+#define FIFO_RUBY_TELEMETRY_TO_ROUTER RUBY_SYS_TMP "ruby/fifotelemetryrouter"
+#define FIFO_RUBY_ROUTER_TO_RC RUBY_SYS_TMP "ruby/fiforouterrc"
+#define FIFO_RUBY_RC_TO_ROUTER RUBY_SYS_TMP "ruby/fiforcrouter"
 
 
 //#define PROFILE_IPC 1
@@ -195,7 +195,7 @@ void _check_ruby_ipc_consistency()
 
 int ruby_init_ipc_channels()
 {
-   #if defined(HW_PLATFORM_RASPBERRY) || defined(HW_PLATFORM_RADXA)
+   #if defined(HW_PLATFORM_RASPBERRY) || defined(HW_PLATFORM_RADXA) || defined(HW_PLATFORM_ANDROID)
    char szBuff[256];
    sprintf(szBuff, "mkfifo %s", FIFO_RUBY_CAMERA1);
    hw_execute_bash_command(szBuff, NULL);

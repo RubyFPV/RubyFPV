@@ -55,7 +55,11 @@
 //#define DEBUG_PACKET_SENT
 
 int s_bRadioDebugFlag = 0;
+#if defined(HW_PLATFORM_ANDROID)
+int s_iUsePCAPForTx = 1;
+#else
 int s_iUsePCAPForTx = DEFAULT_USE_PPCAP_FOR_TX;
+#endif
 int s_iBypassSocketBuffers = DEFAULT_BYPASS_SOCKET_BUFFERS;
 int s_iRadioInterfacesBroken = 0;
 int s_iRadioLastReadErrorCode = RADIO_READ_ERROR_NO_ERROR;
@@ -286,6 +290,11 @@ int  radio_get_link_clock_delta()
 
 void radio_set_use_pcap_for_tx(int iEnablePCAPTx)
 {
+   #if defined(HW_PLATFORM_ANDROID)
+   // Android: the only TX path to the USB radio is the devourer-backed pcap
+   // shim; raw AF_PACKET sockets have no interface to bind to.
+   iEnablePCAPTx = 1;
+   #endif
    s_iUsePCAPForTx = iEnablePCAPTx;
    if ( s_iUsePCAPForTx )
       log_line("[Radio] Set using ppcap for radio tx");

@@ -90,10 +90,10 @@
 #define SUBFOLDER_UPDATES_DRIVERS "bin/drivers/"
 
 
-#define CONFIG_FILE_FULLPATH_MAJESTIC_LOG "/tmp/maj.log"
-#define CONFIG_FILE_FULLPATH_PAUSE_VIDEO_PLAYER "/tmp/pausedvr"
+#define CONFIG_FILE_FULLPATH_MAJESTIC_LOG RUBY_SYS_TMP "maj.log"
+#define CONFIG_FILE_FULLPATH_PAUSE_VIDEO_PLAYER RUBY_SYS_TMP "pausedvr"
 
-#define FOLDER_RUBY_FIFO_TEMP "/tmp/ruby/"
+#define FOLDER_RUBY_FIFO_TEMP RUBY_SYS_TMP "ruby/"
 
 //-------------------------------------------
 
@@ -176,6 +176,50 @@
 #define VIDEO_PLAYER_SM "ruby_player_radxa"
 #define VIDEO_PLAYER_UDP "ruby_player_radxa"
 #define VIDEO_PLAYER_OFFLINE "ruby_player_radxa"
+
+#endif
+
+// --------------------------------------------------------------------------------
+// Android: all paths are relative to the Ruby root inside the app's private
+// files directory (<filesDir>/ruby), which the native runtime makes the
+// process working directory before any Ruby component starts
+// (android/app/src/main/cpp/runtime). That matches the Pi/Radxa layout, where
+// Ruby runs from /home/<user>/ruby and loads "res/..." relative to it.
+// "systmp/" stands in for the system /tmp (see RUBY_SYS_TMP in config_hw.h).
+
+#if defined(HW_PLATFORM_ANDROID)
+
+#define FOLDER_BINARIES "./"
+#define FOLDER_DRIVERS "drivers/"
+#define FOLDER_CONFIG "config/"
+#define FOLDER_CONFIG_MODELS "config/models/"
+#define FOLDER_VEHICLE_HISTORY "config/models/history-%d/"
+#define FOLDER_LOGS "logs/"
+#define FOLDER_MEDIA "media/"
+#define FOLDER_MEDIA_VEHICLE_DATA "media/vehicle-%u/"
+#define FOLDER_RESOURCES "res/"
+#define FOLDER_OSD_PLUGINS "plugins/osd/"
+#define FOLDER_CORE_PLUGINS "plugins/core/"
+#define FOLDER_UPDATES "updates/"
+#define FOLDER_RUBY_TEMP "tmp/"
+#define FOLDER_USB_MOUNT "tmp/tmpusbfiles/"
+#define FOLDER_TEMP_VIDEO_MEM "tmp/memdisk/"
+#define FOLDER_WINDOWS_PARTITION "config/"
+#define FOLDER_CALIBRATION_FILES "cal/"
+
+#define FILE_FORCE_VEHICLE "config/forcevehicle"
+#define FILE_FORCE_VEHICLE_NO_CAMERA "config/force_no_camera"
+#define FILE_FORCE_CONTROLLER "config/forcecontroller"
+#define FILE_FORCE_ROUTER "config/forcerouter"
+#define FILE_FORCE_RESET "config/forcereset"
+#define FILE_BOOT_LOG_STEPS "config/bootstepslog.txt"
+
+// Video is decoded by Android MediaCodec inside the app (r_player is replaced
+// by the ruby_player_android component).
+#define VIDEO_PLAYER_PIPE "ruby_player_android"
+#define VIDEO_PLAYER_SM "ruby_player_android"
+#define VIDEO_PLAYER_UDP "ruby_player_android"
+#define VIDEO_PLAYER_OFFLINE "ruby_player_android"
 
 #endif
 

@@ -35,6 +35,9 @@
 #include "../base/hardware_procs.h"
 #include "../base/ctrl_settings.h"
 #include "keyboard.h"
+#if defined(HW_PLATFORM_ANDROID)
+#include "ruby_android_bridge.h"
+#endif
 #include "timers.h"
 #include <pthread.h>
 #include <errno.h>
@@ -410,6 +413,12 @@ static void * _thread_keyboard(void *argument)
       if ( isKeyPlusLongPressed() )
          _add_input_event(INPUT_EVENT_PRESS_PLUS, false);
 
+      #if defined(HW_PLATFORM_ANDROID)
+      // Buttons from the Android app (touch overlay, keys, gamepads).
+      for( u32 uAndroidEvent = ruby_android_bridge_pop_input(); 0 != uAndroidEvent; uAndroidEvent = ruby_android_bridge_pop_input() )
+         _add_input_event(uAndroidEvent, true);
+      #endif
+
       if ( isKeyMinusLongLongPressed() || isKeyPlusLongLongPressed() || isKeyMenuLongLongPressed() )
          s_bHasLongPressFlag = true;
       else
@@ -419,7 +428,12 @@ static void * _thread_keyboard(void *argument)
       if ( ! (*pbInitialized) )
          break;
 
+      #if defined(HW_PLATFORM_ANDROID)
+      // Apps cannot open /dev/input: all input comes through the bridge above.
+      if ( 0 )
+      #else
       if ( g_TimeNow > s_uNextKeyboardDetectTime )
+      #endif
       {
          s_iKeyboardDetectTryCount++;
          if ( s_iKeyboardDetectTryCount < 3 )
@@ -434,8 +448,10 @@ static void * _thread_keyboard(void *argument)
          }
       }
 
+      #if !defined(HW_PLATFORM_ANDROID)
       if ( _read_keyboard_input_events() < 0 )
          s_uNextKeyboardDetectTime = g_TimeNow + 500;
+      #endif
    }
 
    log_line("[Keyboard] Thread stopped.");

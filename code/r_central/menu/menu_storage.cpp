@@ -102,7 +102,7 @@ void MenuStorage::onShow()
    
    media_scan_files();
 
-   #if defined(HW_PLATFORM_RASPBERRY) || defined(HW_PLATFORM_RADXA)
+   #if defined(HW_PLATFORM_RASPBERRY) || defined(HW_PLATFORM_RADXA) || defined(HW_PLATFORM_ANDROID)
    sprintf(szComm, "df -m %s | tail -n 1", FOLDER_MEDIA);
    #endif
 

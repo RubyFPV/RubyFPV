@@ -75,7 +75,7 @@
 #include "../base/ruby_ipc.h"
 #include "../base/core_plugins_settings.h"
 #include "../base/utils.h"
-#if defined (HW_PLATFORM_RASPBERRY)
+#if defined (HW_PLATFORM_RASPBERRY) || defined (HW_PLATFORM_ANDROID)
 #include "../renderer/render_engine_raw.h"
 #endif
 #if defined (HW_PLATFORM_RADXA)
@@ -2705,7 +2705,7 @@ int main(int argc, char *argv[])
       save_Preferences();
    Preferences* p = get_Preferences();
 
-   #if defined (HW_PLATFORM_RASPBERRY)
+   #if defined (HW_PLATFORM_RASPBERRY) || defined (HW_PLATFORM_ANDROID)
    // Disable non latin charsets (raster fonts)
    if ( (p->iLanguage == 0) || (p->iLanguage == 4) || (p->iLanguage == 5) )
    {

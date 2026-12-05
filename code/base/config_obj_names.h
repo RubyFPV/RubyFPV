@@ -1,14 +1,16 @@
 #pragma once
 
-#define FIFO_RUBY_CAMERA1 "/tmp/ruby/fifocam1"
-#define FIFO_RUBY_AUDIO1 "/tmp/ruby/fifoaudio1"
-#define FIFO_RUBY_AUDIO_QUEUE "/tmp/ruby/fifoaudioqueue"
-#define FIFO_RUBY_AUDIO_BUFF "/tmp/ruby/fifoaudiobuff"
+#include "config_hw.h"
+
+#define FIFO_RUBY_CAMERA1 RUBY_SYS_TMP "ruby/fifocam1"
+#define FIFO_RUBY_AUDIO1 RUBY_SYS_TMP "ruby/fifoaudio1"
+#define FIFO_RUBY_AUDIO_QUEUE RUBY_SYS_TMP "ruby/fifoaudioqueue"
+#define FIFO_RUBY_AUDIO_BUFF RUBY_SYS_TMP "ruby/fifoaudiobuff"
 
 // Must be same name used by video player when it's using fifo pipes
-#define FIFO_RUBY_STATION_VIDEO_STREAM_DISPLAY "/tmp/ruby/fifovideo_disp"
-#define FIFO_RUBY_STATION_VIDEO_STREAM_RECORDING "/tmp/ruby/fifovideo_rec"
-#define FIFO_RUBY_STATION_VIDEO_STREAM_ETH "/tmp/ruby/fifovideo_eth"
+#define FIFO_RUBY_STATION_VIDEO_STREAM_DISPLAY RUBY_SYS_TMP "ruby/fifovideo_disp"
+#define FIFO_RUBY_STATION_VIDEO_STREAM_RECORDING RUBY_SYS_TMP "ruby/fifovideo_rec"
+#define FIFO_RUBY_STATION_VIDEO_STREAM_ETH RUBY_SYS_TMP "ruby/fifovideo_eth"
 
 #define SEMAPHORE_RESTART_VIDEO_STREAMER "RUBY_SEM_RESTART_VIDEO_STREAMER"
 #define SEMAPHORE_VIDEO_STREAMER_OVERLOAD "RUBY_SEM_VIDEO_STREAMER_OVERLOAD"

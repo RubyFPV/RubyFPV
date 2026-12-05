@@ -544,7 +544,13 @@ void log_init(const char* component_name)
 {
    s_logServiceMessageQueue = -1;
    s_logServiceAccessErrorCount = 0;
+   #if defined(HW_PLATFORM_ANDROID)
+   // No ruby_logger process on Android: every component writes the log files
+   // directly (and stdout is forwarded to logcat by the app).
+   s_logUseService = 0;
+   #else
    s_logUseService = 1;
+   #endif
 
    strcpy(sszComponentName, component_name);
    s_szAdditionalLogFile[0] = 0;
@@ -576,6 +582,8 @@ void log_arguments(int argc, char *argv[])
    strcpy(szHWPlatform, "PI");
    #elif defined(HW_PLATFORM_RADXA)
    strcpy(szHWPlatform, "RadxaZero3");
+   #elif defined(HW_PLATFORM_ANDROID)
+   strcpy(szHWPlatform, "Android");
    #endif
    log_line_forced_to_file("Process version: %d.%d (b-%d) HW: %s", SYSTEM_SW_VERSION_MAJOR, SYSTEM_SW_VERSION_MINOR, SYSTEM_SW_BUILD_NUMBER, szHWPlatform);
    log_line_forced_to_file("Using logger service: %s", (s_logUseService!=0)?"yes":"no");
@@ -606,7 +614,7 @@ void log_add_file(const char* szFileName)
 
 void log_disable()
 {
-   if ( access("/tmp/debuglog", R_OK) != -1 )
+   if ( access(RUBY_SYS_TMP "debuglog", R_OK) != -1 )
    {
       log_line_forced_to_file("Setting the log to disabled overwritten by /tmp/debuglog flag.");
       s_logDisabled = 0;
@@ -627,7 +635,7 @@ void log_enable_stdout()
 
 void log_only_errors()
 {
-   if ( access("/tmp/debuglog", R_OK) != -1 )
+   if ( access(RUBY_SYS_TMP "debuglog", R_OK) != -1 )
    {
       log_line_forced_to_file("Setting the log level to errors only overwritten by /tmp/debuglog flag.");
       s_logOnlyErrors = 0;
@@ -1608,9 +1616,9 @@ key_t generate_msgqueue_key(int iMsgQueueId)
    if ( access(szFile, R_OK) == -1 )
    {
       if ( access(szFile, R_OK) != -1 )
-         strcpy(szFile, "/tmp/ruby_start");
-      else if ( access("/tmp/debug", R_OK) != -1 )
-         strcpy(szFile, "/tmp/debug");
+         strcpy(szFile, RUBY_SYS_TMP "ruby_start");
+      else if ( access(RUBY_SYS_TMP "debug", R_OK) != -1 )
+         strcpy(szFile, RUBY_SYS_TMP "debug");
    }
    key_t key = ftok(szFile, iMsgQueueId);
 

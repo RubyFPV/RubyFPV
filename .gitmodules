@@ -1,0 +1,6 @@
+[submodule "android/third_party/devourer"]
+	path = android/third_party/devourer
+	url = https://github.com/OpenIPC/devourer.git
+[submodule "android/third_party/libusb"]
+	path = android/third_party/libusb
+	url = https://github.com/libusb/libusb.git

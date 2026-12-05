@@ -56,7 +56,8 @@
 #define GPIO_PIN_BUZZER -1
 #endif
 
-#ifdef HW_PLATFORM_OPENIPC_CAMERA
+// Android has no GPIO buttons; input comes from touch/keys/gamepads.
+#if defined(HW_PLATFORM_OPENIPC_CAMERA) || defined(HW_PLATFORM_ANDROID)
 
 #define GPIO_PIN_MENU -1
 #define GPIO_PIN_BACK -1
